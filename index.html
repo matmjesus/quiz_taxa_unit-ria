@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kahoot! - Taxa Unitária dos Percentuais</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+        body {
+            background-color: #46178f;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+        header {
+            background-color: white;
+            color: #333;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .logo {
+            font-weight: 900;
+            font-size: 28px;
+            color: #46178f;
+        }
+        .logo span {
+            color: #eb124d;
+        }
+        .score-board {
+            font-weight: 700;
+            font-size: 18px;
+            background-color: #f2f2f2;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .welcome-card, .results-card {
+            background-color: white;
+            color: #333;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #46178f;
+        }
+        p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn {
+            background-color: #1368ce;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0b468f;
+            transition: all 0.1s ease;
+        }
+        .btn:hover {
+            background-color: #1a77e6;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        .question-header {
+            background-color: white;
+            color: #333;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #10d381;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .quiz-body {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        @media(max-width: 768px) {
+            .quiz-body {
+                grid-template-columns: 1fr;
+            }
+        }
+        .option-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 25px 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: transform 0.1s, opacity 0.2s;
+            position: relative;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+            text-align: left;
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        .opt-0 { background-color: #e21b3c; } /* Red Triangle */
+        .opt-1 { background-color: #1368ce; } /* Blue Diamond */
+        .opt-2 { background-color: #d89e00; } /* Yellow Circle */
+        .opt-3 { background-color: #26890c; } /* Green Square */
+        
+        .shape {
+            width: 30px;
+            height: 30px;
+            margin-right: 15px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .shape-triangle {
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 26px solid white;
+        }
+        .shape-diamond {
+            width: 22px; height: 22px;
+            background-color: white;
+            transform: rotate(45deg);
+        }
+        .shape-circle {
+            width: 24px; height: 24px;
+            background-color: white;
+            border-radius: 50%;
+        }
+        .shape-square {
+            width: 22px; height: 22px;
+            background-color: white;
+        }
+
+        .feedback-panel {
+            display: none;
+            background-color: white;
+            color: #333;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .feedback-title {
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .feedback-title.correct { color: #26890c; }
+        .feedback-title.incorrect { color: #e21b3c; }
+
+        .action-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .hint-btn {
+            background: none;
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .hint-text {
+            display: none;
+            background-color: #5d25a6;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 14px;
+            border-left: 4px solid #d89e00;
+        }
+        footer {
+            background-color: #333;
+            color: #ccc;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Kahoot! <span>Quiz</span></div>
+        <div class="score-board" id="score-display">Pontos: 0</div>
+    </header>
+
+    <div class="container">
+        <!-- TELA INICIAL -->
+        <div id="screen-welcome" class="screen active">
+            <div class="welcome-card">
+                <h1>Taxa Unitária dos Percentuais</h1>
+                <p>Bem-vindo ao desafio estilo Kahoot! Responda rápido e de forma precisa para transformar as porcentagens em taxas unitárias decimais. São 10 questões rápidas!</p>
+                <button class="btn" onclick="startQuiz()">Começar Desafio</button>
+            </div>
+        </div>
+
+        <!-- TELA DO QUIZ (UMA PERGUNTA POR PÁGINA) -->
+        <div id="screen-quiz" class="screen">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+            
+            <div class="question-header" id="question-text">
+                Carregando pergunta...
+            </div>
+
+            <div class="quiz-body" id="options-container">
+                <!-- Buttons will be generated dynamically -->
+            </div>
+
+            <button class="hint-btn" onclick="toggleHint()">Ver Dica</button>
+            <div class="hint-text" id="hint-display"></div>
+
+            <div class="feedback-panel" id="feedback-panel">
+                <div class="feedback-title" id="feedback-title">Resultado</div>
+                <p style="margin-bottom:0; color:#555;" id="feedback-rationale">Explicação aqui...</p>
+            </div>
+
+            <div class="action-area">
+                <div></div>
+                <button class="btn" id="next-btn" onclick="nextQuestion()" style="display: none;">Avançar &gt;</button>
+            </div>
+        </div>
+
+        <!-- TELA FINAL DE RESULTADOS -->
+        <div id="screen-results" class="screen">
+            <div class="results-card">
+                <h1>Desafio Concluído!</h1>
+                <p id="final-score-text">Você fez X pontos.</p>
+                <p id="performance-summary">Resumo do desempenho...</p>
+                <button class="btn" onclick="restartQuiz()">Jogar Novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Estilo Kahoot! - Prática de Matemática: Taxas Unitárias e Percentuais.
+    </footer>
+
+    <script>
+        const quizData = [{"questionNumber": 1, "question": "Qual é a taxa unitária equivalente a 75%?", "answerOptions": [{"text": "0,75", "isCorrect": true, "rationale": "Dividir 75 por 100 desloca a vírgula duas casas para a esquerda, resultando em 0,75."}, {"text": "7,5", "isCorrect": false, "rationale": "Este valor representa a divisão por 10, e não por 100."}, {"text": "75", "isCorrect": false, "rationale": "Este é o próprio valor percentual inteiro, não a sua taxa unitária."}, {"text": "0,075", "isCorrect": false, "rationale": "Este valor equivaleria a 7,5%, pois a vírgula foi deslocada três casas."}], "hint": "Lembre-se de que a taxa unitária é obtida dividindo a porcentagem por 100."}, {"questionNumber": 2, "question": "Se um produto tem um aumento de 8%, qual fator decimal (taxa unitária do aumento) representa essa porcentagem?", "answerOptions": [{"text": "0,8", "isCorrect": false, "rationale": "0,8 equivale a 80%, um erro comum ao esquecer de colocar o zero na casa dos décimos."}, {"text": "0,08", "isCorrect": true, "rationale": "Dividindo 8 por 100, obtemos 8 centésimos, que é a taxa unitária correta para 8%."}, {"text": "8,0", "isCorrect": false, "rationale": "Este valor representa o número inteiro 8, e não a forma decimal de 8%."}, {"text": "0,008", "isCorrect": false, "rationale": "Este valor corresponde a 0,8%, dividindo o número original por 1000."}], "hint": "Porcentagens de um único dígito precisam de um zero logo após a vírgula na forma decimal."}, {"questionNumber": 3, "question": "A taxa unitária de uma determinada taxa é 0,3. Qual é o percentual correspondente?", "answerOptions": [{"text": "3%", "isCorrect": false, "rationale": "A taxa de 3% seria representada por 0,03."}, {"text": "0,3%", "isCorrect": false, "rationale": "A taxa de 0,3% seria expressa como 0,003 na forma unitária."}, {"text": "30%", "isCorrect": true, "rationale": "Multiplicando a taxa unitária de 0,3 por 100, encontramos o percentual de 30%."}, {"text": "300%", "isCorrect": false, "rationale": "Uma taxa unitária para 300% seria o número inteiro 3."}], "hint": "Para fazer o caminho inverso e voltar para a porcentagem, multiplique a taxa unitária por 100."}, {"questionNumber": 4, "question": "Qual é a taxa unitária para um aumento drástico de 250%?", "answerOptions": [{"text": "0,25", "isCorrect": false, "rationale": "0,25 representa apenas 25%, esquecendo a centena do valor original."}, {"text": "2,5", "isCorrect": true, "rationale": "Dividir 250 por 100 resulta em 2,5, mostrando que o valor final é duas vezes e meia o original."}, {"text": "25", "isCorrect": false, "rationale": "Isto significaria um aumento de 2500% em relação ao valor base."}, {"text": "0,025", "isCorrect": false, "rationale": "Este valor decimal minúsculo representa uma taxa de apenas 2,5%."}], "hint": "Porcentagens maiores que 100% resultam em taxas unitárias maiores que 1."}, {"questionNumber": 5, "question": "Um desconto de 0,5% foi aplicado. Qual é a taxa unitária desse desconto?", "answerOptions": [{"text": "0,5", "isCorrect": false, "rationale": "0,5 equivale a 50%, o que seria um desconto metade do preço, bem diferente de 0,5%."}, {"text": "0,05", "isCorrect": false, "rationale": "Este decimal representa 5%, movendo a vírgula apenas uma casa decimal."}, {"text": "0,005", "isCorrect": true, "rationale": "Deslocando a vírgula de 0,5 duas casas para a esquerda para dividir por 100, obtemos 0,005."}, {"text": "0,0005", "isCorrect": false, "rationale": "Este valor é o equivalente a 0,05%, dividindo por dez a menos do que o necessário."}], "hint": "Se o percentual já possui uma vírgula, continue movendo-a duas posições para a esquerda."}, {"questionNumber": 6, "question": "Se a taxa unitária de conversão de cliques em uma página é 0,125, qual é a porcentagem de conversão?", "answerOptions": [{"text": "1,25%", "isCorrect": false, "rationale": "Multiplicar 0,125 por 100 move a vírgula duas casas, tornando o valor maior que 1,25%."}, {"text": "12,5%", "isCorrect": true, "rationale": "Ao multiplicar 0,125 por 100, obtemos exatamente 12,5%."}, {"text": "125%", "isCorrect": false, "rationale": "Para chegar a 125%, a taxa unitária precisaria ser de 1,25."}, {"text": "0,125%", "isCorrect": false, "rationale": "Isto seria apenas manter o mesmo número mudando o símbolo, o que está incorreto."}], "hint": "Mova a vírgula decimal duas casas para a direita para descobrir a porcentagem correspondente."}, {"questionNumber": 7, "question": "Qual é a taxa unitária equivalente a 100%?", "answerOptions": [{"text": "0,1", "isCorrect": false, "rationale": "0,1 representa 10%, uma fração menor da totalidade."}, {"text": "1", "isCorrect": true, "rationale": "100% significa o total completo de algo, ou seja, 100/100 que simplifica para 1."}, {"text": "10", "isCorrect": false, "rationale": "O número 10 equivaleria a uma taxa percentual de 1000%."}, {"text": "0,01", "isCorrect": false, "rationale": "0,01 representa apenas 1% da unidade total."}], "hint": "Pense no significado de '100 por cento' como uma fração com o mesmo numerador e denominador."}, {"questionNumber": 8, "question": "Um banco cobra uma taxa de juros de 14,8% ao ano. Qual é a taxa unitária correspondente?", "answerOptions": [{"text": "0,148", "isCorrect": true, "rationale": "Dividindo 14,8 por 100, a vírgula avança duas casas para a esquerda, resultando em 0,148."}, {"text": "1,48", "isCorrect": false, "rationale": "Este valor decimal equivaleria a uma taxa alta de 148%."}, {"text": "0,0148", "isCorrect": false, "rationale": "Esta taxa unitária representa apenas 1,48% de juros."}, {"text": "14,8", "isCorrect": false, "rationale": "Manter o mesmo número sem a divisão por 100 não altera a forma para taxa unitária."}], "hint": "Desloque a vírgula duas posições para a esquerda a partir de onde ela já se encontra."}, {"questionNumber": 9, "question": "A taxa unitária de probabilidade de um evento acontecer é 0,001. Qual é essa chance em porcentagem?", "answerOptions": [{"text": "0,01%", "isCorrect": false, "rationale": "0,01% teria uma taxa unitária ainda menor, correspondente a 0,0001."}, {"text": "1%", "isCorrect": false, "rationale": "A taxa unitária para 1% é 0,01, possuindo um zero a menos após a vírgula."}, {"text": "0,1%", "isCorrect": true, "rationale": "Multiplicando 0,001 por 100, a vírgula anda duas casas para a direita, resultando em 0,1%."}, {"text": "0,001%", "isCorrect": false, "rationale": "Esta opção apenas repete o valor decimal com o símbolo de porcentagem, o que está incorreto."}], "hint": "Multiplique o decimal por 100 para descobrir quantos 'por cento' ele representa."}, {"questionNumber": 10, "question": "Se um gráfico mostra que 45% dos entrevistados votaram 'Sim', qual fração decimal (taxa unitária) representa esse grupo?", "answerOptions": [{"text": "4,5", "isCorrect": false, "rationale": "4,5 representaria 450% do total de entrevistados, o que é impossível para um grupo único."}, {"text": "0,045", "isCorrect": false, "rationale": "Este decimal indica apenas 4,5% dos entrevistados."}, {"text": "0,45", "isCorrect": true, "rationale": "Dividindo 45 por 100, encontramos a taxa unitária correta de 0,45."}, {"text": "0,405", "isCorrect": false, "rationale": "Este valor altera os algarismos originais da taxa de 45%."}], "hint": "Divida a porcentagem cheia por 100 para encontrar a proporção direta em relação ao total de 1."}];
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questionPoints = 1000; // Kahoot scale points per question
+        
+        const shapes = [
+            '<div class="shape"><div class="shape-triangle"></div></div>',
+            '<div class="shape"><div class="shape-diamond"></div></div>',
+            '<div class="shape"><div class="shape-circle"></div></div>',
+            '<div class="shape"><div class="shape-square"></div></div>'
+        ];
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('score-display').innerText = "Pontos: " + score;
+            showScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function loadQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Update progress bar
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress').style.width = progressPercent + "%";
+            
+            // Hide feedback and next button
+            document.getElementById('feedback-panel').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('hint-display').style.display = 'none';
+            
+            // Set text
+            document.getElementById('question-text').innerText = `Q${currentQuestion.questionNumber}: ${currentQuestion.question}`;
+            document.getElementById('hint-display').innerText = currentQuestion.hint;
+
+            // Render options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            currentQuestion.answerOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = `option-btn opt-${index}`;
+                button.innerHTML = `${shapes[index]} <span>${option.text}</span>`;
+                button.onclick = () => selectOption(index);
+                container.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = currentQuestion.answerOptions[selectedIndex].isCorrect;
+            
+            // Disable all options
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (!quizData[currentQuestionIndex].answerOptions[idx].isCorrect) {
+                    btn.style.opacity = '0.3';
+                }
+            });
+
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackRationale = document.getElementById('feedback-rationale');
+            
+            if (isCorrect) {
+                score += questionPoints;
+                document.getElementById('score-display').innerText = "Pontos: " + score;
+                feedbackTitle.innerText = "✓ Correto! Excelente velocidade!";
+                feedbackTitle.className = "feedback-title correct";
+            } else {
+                feedbackTitle.innerText = "✗ Resposta Errada!";
+                feedbackTitle.className = "feedback-title incorrect";
+            }
+            
+            feedbackRationale.innerText = currentQuestion.answerOptions[selectedIndex].rationale;
+            document.getElementById('feedback-panel').style.display = 'block';
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function toggleHint() {
+            const hint = document.getElementById('hint-display');
+            if (hint.style.display === 'none' || hint.style.display === '') {
+                hint.style.style = 'block';
+                hint.style.display = 'block';
+            } else {
+                hint.style.display = 'none';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('progress').style.width = "100%";
+            showScreen('screen-results');
+            document.getElementById('final-score-text').innerText = `Pontuação Final: ${score} / ${quizData.length * questionPoints} pontos!`;
+            
+            let summary = "";
+            if(score >= 8000) {
+                summary = "Parabéns! Você é um mestre das taxas unitárias e conversões rápidas de porcentagem. Pronto para o mercado financeiro!";
+            } else if(score >= 5000) {
+                summary = "Bom trabalho! Você compreende a lógica, mas revise os deslocamentos de vírgula nas porcentagens de apenas um dígito ou com decimais.";
+            } else {
+                summary = "Continue praticando! Lembre-se sempre de dividir a taxa percentual por 100 para encontrar o seu valor unitário de referência.";
+            }
+            document.getElementById('performance-summary').innerText = summary;
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
